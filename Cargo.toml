@@ -144,7 +144,7 @@ required-features = ["std"]
 doc-scrape-examples = true
 
 [[example]]
-name = "stable_vec"
+name = "stablevec"
 required-features = ["stable-vec"]
 doc-scrape-examples = true
 

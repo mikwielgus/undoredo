@@ -2,14 +2,13 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::{ApplyEdit, CmdEdit, ExtractEdit, RevertEdit};
 
 /// Id of a node in [`EditTree`].
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct EditTreeNodeId(usize);
 
 impl EditTreeNodeId {
@@ -68,7 +67,7 @@ impl<E, Cmd> EditTreeNode<E, Cmd> {
 
 /// An edit tree for non-linear undo-redo action.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, Hash, PartialEq)]
 pub struct EditTree<E, Cmd = ()> {
     nodes: Vec<EditTreeNode<E, Cmd>>,
     curr_node: EditTreeNodeId,
@@ -78,15 +77,7 @@ impl<Cmd: Default, E: Default> EditTree<E, Cmd> {
     /// Create a new empty edit tree.
     #[inline]
     pub fn new() -> Self {
-        Self {
-            nodes: vec![EditTreeNode {
-                cmd_edit: CmdEdit::default(), // Empty edit.
-                parent: None,
-                children: Vec::new(),
-                depth: 0,
-            }],
-            curr_node: EditTreeNodeId::new(0),
-        }
+        Default::default()
     }
 }
 

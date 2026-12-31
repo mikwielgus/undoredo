@@ -43,9 +43,7 @@ pub trait ExtractEdit<T> {
 }
 
 impl<T> ExtractEdit<T> for () {
-    fn extract_edit(_target: &mut T) -> Self {
-        ()
-    }
+    fn extract_edit(_target: &mut T) -> Self {}
 }
 
 /// An edit along with metadata.

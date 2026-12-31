@@ -28,9 +28,9 @@ and prone to elusive bugs. But if needed, `undoredo` can also store a command
 or other metadata along with every edit, allowing for easy use of the Command
 pattern as well.
 
-Delta recording has much, much smaller memory footprint than snapshotting, but
-requires creating a separate delta edit type for each data structure. So for
-ease of use, `undoredo` has derive macro
+Delta recording is usually significantly faster and has much smaller memory
+footprint than snapshotting, but requires creating a separate delta edit type
+for each data structure. So for ease of use, `undoredo` has derive macro
 [`#[derive(Delta)]`](https://docs.rs/undoredo/latest/undoredo/derive.Delta.html)
 to automatically generate these types on arbitrary custom `struct`s and `enum`s.
 There are also convenience implementations for standard library containers:

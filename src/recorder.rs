@@ -211,12 +211,12 @@ where
     /// Set the value of an already existing element under a key.
     #[inline]
     pub fn set(&mut self, key: K, value: V) -> <C as SetOrExpandTo<K>>::Output {
-        if self.delta.inserted.get(&key).is_none() {
-            if let Some(value_to_remove) = self.container.get(&key) {
-                self.delta
-                    .removed
-                    .insert(key.clone(), value_to_remove.clone());
-            }
+        if self.delta.inserted.get(&key).is_none()
+            && let Some(value_to_remove) = self.container.get(&key)
+        {
+            self.delta
+                .removed
+                .insert(key.clone(), value_to_remove.clone());
         }
 
         self.delta.inserted.insert(key.clone(), value.clone());
@@ -253,12 +253,12 @@ where
     where
         F: FnMut(&mut V),
     {
-        if self.delta.inserted.get(&key).is_none() {
-            if let Some(value_to_remove) = self.container.get(&key) {
-                self.delta
-                    .removed
-                    .insert(key.clone(), value_to_remove.clone());
-            }
+        if self.delta.inserted.get(&key).is_none()
+            && let Some(value_to_remove) = self.container.get(&key)
+        {
+            self.delta
+                .removed
+                .insert(key.clone(), value_to_remove.clone());
         }
 
         self.container.modify(&key, f);
@@ -294,12 +294,12 @@ where
     /// Insert a key-value pair into the container.
     #[inline]
     pub fn insert(&mut self, key: K, value: V) -> <C as Insert<K>>::Output {
-        if self.delta.inserted.get(&key).is_none() {
-            if let Some(value_to_remove) = self.container.get(&key) {
-                self.delta
-                    .removed
-                    .insert(key.clone(), value_to_remove.clone());
-            }
+        if self.delta.inserted.get(&key).is_none()
+            && let Some(value_to_remove) = self.container.get(&key)
+        {
+            self.delta
+                .removed
+                .insert(key.clone(), value_to_remove.clone());
         }
 
         self.delta.inserted.insert(key.clone(), value.clone());
@@ -726,7 +726,7 @@ where
     pub fn extend_delta(&mut self, delta: Delta<DC>) {
         self.apply_delta(delta.clone());
 
-        let delta = core::mem::replace(&mut self.delta, Default::default()).merge_deltas(delta);
+        let delta = core::mem::take(&mut self.delta).merge_deltas(delta);
         self.delta = delta;
     }
 }
@@ -735,7 +735,6 @@ impl<V, DC> ExtendDelta<DC> for PhantomData<V> {
     #[inline]
     fn extend_delta(&mut self, _delta: Delta<DC>) {
         // Nothing happens, obviously.
-        ()
     }
 }
 

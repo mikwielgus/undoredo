@@ -298,18 +298,12 @@ this:
 
 ```rust,ignore
 let mut container: HashMap<usize, char> = HashMap::new();
-let mut undoredo: UndoRedo<Snapshot<HashMap<usize, char>>> = UndoRedo::new();
+let mut undoredo: CheckpointUndoRedo<Snapshot<HashMap<usize, char>>> = UndoRedo::new();
 ```
 
 This will work for all container types that implement `Clone`, without need
 for any derive macro invocations or additional trait implementations as is with
 deltas.
-
-However, there are two caveats not present with deltas: if you want to be able
-to restore the container to its initial (often empty) state, you need to commit
-it first. And if you end up committing your latest changes, to revert them you
-will need to invoke undo twice, since the first undo just restores the state to
-the top of the *undone* stack.
 
 For a full usage example, see
 [examples/snapshots.rs](https://github.com/mikwielgus/undoredo/blob/develop/examples/snapshots.rs).

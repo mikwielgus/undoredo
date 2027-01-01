@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use std::collections::HashMap;
-use undoredo::{Snapshot, UndoRedo};
+use undoredo::{CheckpointUndoRedo, Snapshot};
 
 fn main() {
     // A container that will hold some elements.
@@ -12,7 +12,8 @@ fn main() {
     let mut container: HashMap<usize, char> = HashMap::new();
 
     // The undo-redo struct that holds and maintains the undo-redo bistack.
-    let mut undoredo: UndoRedo<Snapshot<HashMap<usize, char>>> = UndoRedo::new();
+    let mut undoredo: CheckpointUndoRedo<Snapshot<HashMap<usize, char>>> =
+        CheckpointUndoRedo::new();
 
     // NOTE: Unlike with deltas. here to be able undo back to the initial, empty
     // state, you need to commit it beforehand. Otherwise, there will be no

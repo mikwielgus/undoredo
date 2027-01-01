@@ -8,7 +8,7 @@ use maplike::ops::Get;
 
 use crate::{CmdEdit, Delta, ExtractEdit, Recorder, RevertEdit};
 
-/// A history bistack for linear undo-redo action.
+/// A history bistack for linear undo-redo action
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, Default, Eq, Hash, PartialEq)]
 pub struct EditBistack<E, Cmd = ()> {
@@ -17,27 +17,27 @@ pub struct EditBistack<E, Cmd = ()> {
 }
 
 impl<Cmd, E> EditBistack<E, Cmd> {
-    /// Create a new empty history bistack.
-    #[inline]
-    pub fn new() -> Self {
-        Self {
-            done: Vec::new(),
-            undone: Vec::new(),
-        }
-    }
-
     /// Returns a slice of the *done* stack, which contains all the done (or
     /// redone) edits.
-    #[inline]
+    #[inline(always)]
     pub fn done(&self) -> &[CmdEdit<Cmd, E>] {
         &self.done
     }
 
     /// Returns a slice of the *undone* stack, which contains all the undone
     /// edits.
-    #[inline]
+    #[inline(always)]
     pub fn undone(&self) -> &[CmdEdit<Cmd, E>] {
         &self.undone
+    }
+
+    /// Create a new empty edit bistack.
+    #[inline(always)]
+    pub fn new() -> Self {
+        Self {
+            done: Vec::new(),
+            undone: Vec::new(),
+        }
     }
 }
 
@@ -45,8 +45,8 @@ impl<Cmd: Default, E> EditBistack<E, Cmd> {
     /// Flush the target and push its recent changes as an edit onto the *done*
     /// stack as an edit.
     ///
-    /// This clears the undone stack.
-    #[inline]
+    /// This clears the *undone* stack.
+    #[inline(always)]
     pub fn commit<T>(&mut self, target: &mut T)
     where
         E: ExtractEdit<T>,
@@ -59,7 +59,7 @@ impl<Cmd, E> EditBistack<E, Cmd> {
     /// Flush the target and push its recent changes as an edit onto the *done*
     /// stack as an edit along with additional metadata ("cmd").
     ///
-    /// This clears the undone stack.
+    /// This clears the *undone* stack.
     #[inline]
     pub fn cmd_commit<T>(&mut self, cmd: Cmd, target: &mut T)
     where
@@ -79,7 +79,7 @@ impl<Cmd> EditBistack<(), Cmd> {
     /// This is a convenience interface for [Command
     /// pattern](https://en.wikipedia.org/wiki/Command_pattern), equivalent to
     /// calling [`cmd_commit()`] with the `command` as `cmd` and `()` as `edit`.
-    #[inline]
+    #[inline(always)]
     pub fn command(&mut self, command: Cmd) {
         self.cmd_commit(command, &mut ());
     }

@@ -20,23 +20,23 @@ pub struct EditStack<E, Cmd = ()> {
 }
 
 impl<Cmd, E> EditStack<E, Cmd> {
-    /// Create a new empty undo stack.
-    #[inline]
-    pub fn new() -> Self {
-        Self { done: Vec::new() }
-    }
-
     /// Returns a slice of the underlying stack of done edits.
-    #[inline]
+    #[inline(always)]
     pub fn done(&self) -> &[CmdEdit<Cmd, E>] {
         &self.done
+    }
+
+    /// Create a new empty edit stack.
+    #[inline(always)]
+    pub fn new() -> Self {
+        Self { done: Vec::new() }
     }
 }
 
 impl<Cmd: Default, E> EditStack<E, Cmd> {
     /// Flush the target and push its recent changes onto the undo stack as
     /// an edit.
-    #[inline]
+    #[inline(always)]
     pub fn commit<T>(&mut self, target: &mut T)
     where
         E: ExtractEdit<T>,
@@ -48,7 +48,7 @@ impl<Cmd: Default, E> EditStack<E, Cmd> {
 impl<Cmd, E> EditStack<E, Cmd> {
     /// Flush the target and push its recent changes onto the stack as an edit
     /// along with additional metadata ("cmd").
-    #[inline]
+    #[inline(always)]
     pub fn cmd_commit<T>(&mut self, cmd: Cmd, target: &mut T)
     where
         E: ExtractEdit<T>,
@@ -62,7 +62,7 @@ impl<Cmd, E> EditStack<E, Cmd> {
 
 impl<Cmd> EditStack<(), Cmd> {
     /// Push command without any edit.
-    #[inline]
+    #[inline(always)]
     pub fn command(&mut self, command: Cmd) {
         self.cmd_commit(command, &mut ());
     }
@@ -73,7 +73,7 @@ impl<Cmd: Clone, E: Clone> EditStack<E, Cmd> {
     ///
     /// The undone edit is popped from the *done* stack, reversed, reverted, and
     /// then returned.
-    #[inline]
+    #[inline(always)]
     pub fn undo<T>(&mut self, target: &mut T) -> Option<CmdEdit<Cmd, E>>
     where
         E: RevertEdit<T>,
@@ -93,7 +93,7 @@ impl<Cmd: Clone> EditStack<(), Cmd> {
     /// This is a convenience interface for [Command
     /// pattern](https://en.wikipedia.org/wiki/Command_pattern). Implementing
     /// the returned command's behavior is the responsibility of the caller.
-    #[inline]
+    #[inline(always)]
     pub fn undo_command(&mut self) -> Option<Cmd> {
         let CmdEdit { cmd, .. } = self.done.pop()?;
 
@@ -104,7 +104,7 @@ impl<Cmd: Clone> EditStack<(), Cmd> {
 impl<Cmd, DC: Keyed + Default> EditStack<Delta<DC>, Cmd> {
     /// Make and record changes to the recorded container from within a closure,
     /// automatically committing them once the closure finishes.
-    #[inline]
+    #[inline(always)]
     pub fn edit<K, V, C, F>(&mut self, container: C, f: F) -> C
     where
         C: Keyed<Value = V, Key = K> + Get<K>,
@@ -123,4 +123,4 @@ impl<Cmd, DC: Keyed + Default> EditStack<Delta<DC>, Cmd> {
     }
 }
 
-// TODO? tests.
+// TODO?: tests.

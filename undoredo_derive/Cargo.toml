@@ -20,13 +20,13 @@ rust-version = "1.92"
 proc-macro = true
 
 [dependencies]
-proc-macro2 = "1"
-quote = "1"
-syn = { version = "3", features = ["full"] }
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = { version = "3.0.10", features = ["full"] }
 
 [dev-dependencies]
 # This enables `derive` and `std` on the library, which we need for integration
 # tests.
 undoredo = { path = "..", default-features = true, features = ["derive", "std"] }
-bidimap = "0.7"
-maplike = "0.17"
+bidimap = "0.7.0"
+maplike = "0.17.2"

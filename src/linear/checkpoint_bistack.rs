@@ -68,13 +68,17 @@ impl<C> CheckpointBistack<C> {
     }
 }
 
-impl<C: Clone> CheckpointBistack<C> {
+impl<C> CheckpointBistack<C> {
     /// Push a checkout of the target onto the *done* stack.
     ///
     /// This clears the *undone* stack.
     #[inline(always)]
-    pub fn commit(&mut self, target: &mut C) {
-        self.done.push(target.clone());
+    pub fn commit<T>(&mut self, target: &mut T)
+    where
+        C: ExtractCheckpoint<T>,
+    {
+        self.done.push(C::extract_checkpoint(target));
+        self.undone.clear();
     }
 }
 

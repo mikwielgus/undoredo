@@ -16,7 +16,7 @@ use undoredo::maplike::ops::{
     Clear, Get, Insert, Len, Pop, Push, Remove, SetOrExpandTo, SwapRemove,
 };
 use undoredo::tree::EditTree;
-use undoredo::{ApplyDelta, Delta, Recorder, Snapshot, UndoRedo};
+use undoredo::{ApplyDelta, CheckpointUndoRedo, Delta, Recorder, Snapshot, UndoRedo};
 
 pub trait FromUsize {
     fn from_usize(u: usize) -> Self;
@@ -552,9 +552,9 @@ pub fn test_snapshot_undo_redo<
 >(
     mut container: C,
 ) {
-    let mut undoredo: UndoRedo<Snapshot<C>> = UndoRedo::new();
-    assert_eq!(undoredo.undo(&mut container), None);
-    assert_eq!(undoredo.redo(&mut container), None);
+    let mut undoredo: CheckpointUndoRedo<Snapshot<C>> = CheckpointUndoRedo::new();
+    assert!(!undoredo.undo(&mut container));
+    assert!(!undoredo.redo(&mut container));
 
     container.insert(K::from_usize(1), V::from_usize(10));
     container.insert(K::from_usize(2), V::from_usize(20));
@@ -568,23 +568,23 @@ pub fn test_snapshot_undo_redo<
     container.insert(K::from_usize(1), V::from_usize(11));
     container.insert(K::from_usize(3), V::from_usize(33));
 
-    assert!(undoredo.undo(&mut container).is_some());
+    assert!(undoredo.undo(&mut container));
     assert_eq!(container.get(&K::from_usize(1)), Some(&V::from_usize(10)));
     assert_eq!(container.get(&K::from_usize(2)), Some(&V::from_usize(20)));
     assert_eq!(container.get(&K::from_usize(3)), Some(&V::from_usize(30)));
     assert_eq!(container.get(&K::from_usize(4)), Some(&V::from_usize(40)));
     assert_eq!(container.get(&K::from_usize(5)), Some(&V::from_usize(50)));
 
-    assert_eq!(undoredo.undo(&mut container), None);
+    assert!(!undoredo.undo(&mut container));
 
-    assert!(undoredo.redo(&mut container).is_some());
+    assert!(undoredo.redo(&mut container));
     assert_eq!(container.get(&K::from_usize(1)), Some(&V::from_usize(11)));
     assert_eq!(container.get(&K::from_usize(2)), None);
     assert_eq!(container.get(&K::from_usize(3)), Some(&V::from_usize(33)));
     assert_eq!(container.get(&K::from_usize(4)), Some(&V::from_usize(40)));
     assert_eq!(container.get(&K::from_usize(5)), Some(&V::from_usize(50)));
 
-    assert_eq!(undoredo.redo(&mut container), None);
+    assert!(!undoredo.redo(&mut container));
 }
 
 pub fn test_snapshot_undo_redo_vec<
@@ -593,8 +593,8 @@ pub fn test_snapshot_undo_redo_vec<
 >(
     mut container: C,
 ) {
-    let mut undoredo: UndoRedo<Snapshot<C>> = UndoRedo::new();
-    assert_eq!(undoredo.undo(&mut container), None);
+    let mut undoredo: CheckpointUndoRedo<Snapshot<C>> = CheckpointUndoRedo::new();
+    assert!(!undoredo.undo(&mut container));
 
     let mut indices = Vec::new();
     indices.push(container.push(10));
@@ -612,8 +612,8 @@ pub fn test_snapshot_undo_redo_vec<
     container.insert(indices[1].clone(), 11);
     container.insert(indices[3].clone(), 33);
 
-    assert!(undoredo.undo(&mut container).is_some());
-    assert_eq!(undoredo.undo(&mut container), None);
+    assert!(undoredo.undo(&mut container));
+    assert!(!undoredo.undo(&mut container));
 
     assert_eq!(container.get(&indices[1]), Some(&10));
     assert_eq!(container.get(&indices[2]), Some(&20));
@@ -621,7 +621,7 @@ pub fn test_snapshot_undo_redo_vec<
     assert_eq!(container.get(&indices[4]), Some(&40));
     assert_eq!(container.get(&indices[5]), Some(&50));
 
-    assert!(undoredo.redo(&mut container).is_some());
+    assert!(undoredo.redo(&mut container));
 
     assert_eq!(container.get(&indices[1]), Some(&11));
     assert_eq!(container.get(&indices[2]), None);
@@ -629,7 +629,7 @@ pub fn test_snapshot_undo_redo_vec<
     assert_eq!(container.get(&indices[4]), Some(&40));
     assert_eq!(container.get(&indices[5]), Some(&50));
 
-    assert_eq!(undoredo.redo(&mut container), None);
+    assert!(!undoredo.redo(&mut container));
 }
 
 pub fn test_snapshot_undo_redo_set<
@@ -638,8 +638,8 @@ pub fn test_snapshot_undo_redo_set<
 >(
     mut container: C,
 ) {
-    let mut undoredo: UndoRedo<Snapshot<C>> = UndoRedo::new();
-    assert_eq!(undoredo.undo(&mut container), None);
+    let mut undoredo: CheckpointUndoRedo<Snapshot<C>> = CheckpointUndoRedo::new();
+    assert!(!undoredo.undo(&mut container));
 
     container.insert(K::from_usize(10), ());
     container.insert(K::from_usize(20), ());
@@ -651,23 +651,23 @@ pub fn test_snapshot_undo_redo_set<
 
     container.remove(&K::from_usize(20));
 
-    assert!(undoredo.undo(&mut container).is_some());
+    assert!(undoredo.undo(&mut container));
     assert_eq!(container.get(&K::from_usize(10)), Some(&()));
     assert_eq!(container.get(&K::from_usize(20)), Some(&()));
     assert_eq!(container.get(&K::from_usize(30)), Some(&()));
     assert_eq!(container.get(&K::from_usize(40)), Some(&()));
     assert_eq!(container.get(&K::from_usize(50)), Some(&()));
 
-    assert_eq!(undoredo.undo(&mut container), None);
+    assert!(!undoredo.undo(&mut container));
 
-    assert!(undoredo.redo(&mut container).is_some());
+    assert!(undoredo.redo(&mut container));
     assert_eq!(container.get(&K::from_usize(10)), Some(&()));
     assert_eq!(container.get(&K::from_usize(20)), None);
     assert_eq!(container.get(&K::from_usize(30)), Some(&()));
     assert_eq!(container.get(&K::from_usize(40)), Some(&()));
     assert_eq!(container.get(&K::from_usize(50)), Some(&()));
 
-    assert_eq!(undoredo.redo(&mut container), None);
+    assert!(!undoredo.redo(&mut container));
 }
 
 pub fn test_edit_tree_command_checkout() {

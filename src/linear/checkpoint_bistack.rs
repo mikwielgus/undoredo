@@ -4,6 +4,8 @@
 
 use alloc::vec::Vec;
 
+use crate::{ApplyCheckpoint, ExtractCheckpoint};
+
 /// A checkpoint-based history bistack for linear undo-redo action.
 #[derive(Clone, Debug, Default, Eq, Hash, PartialEq)]
 pub struct CheckpointBistack<C> {
@@ -35,24 +37,34 @@ impl<C> CheckpointBistack<C> {
 
     /// Restore the last committed state.
     #[inline]
-    pub fn undo(&mut self, target: &mut C) -> bool {
+    pub fn undo<T>(&mut self, target: &mut T) -> bool
+    where
+        C: ApplyCheckpoint<T> + ExtractCheckpoint<T>,
+    {
         let Some(previous) = self.done.pop() else {
             return false;
         };
 
-        *target = previous;
-        return true;
+        self.undone.push(C::extract_checkpoint(target));
+        previous.apply_checkpoint(target);
+
+        true
     }
 
     /// Restore the last undone committed state.
     #[inline]
-    pub fn redo(&mut self, target: &mut C) -> bool {
+    pub fn redo<T>(&mut self, target: &mut T) -> bool
+    where
+        C: ApplyCheckpoint<T> + ExtractCheckpoint<T>,
+    {
         let Some(next) = self.undone.pop() else {
             return false;
         };
 
-        *target = next;
-        return true;
+        self.done.push(C::extract_checkpoint(target));
+        next.apply_checkpoint(target);
+
+        true
     }
 }
 
@@ -60,7 +72,7 @@ impl<C: Clone> CheckpointBistack<C> {
     /// Push a checkout of the target onto the *done* stack.
     ///
     /// This clears the *undone* stack.
-    #[inline]
+    #[inline(always)]
     pub fn commit(&mut self, target: &mut C) {
         self.done.push(target.clone());
     }

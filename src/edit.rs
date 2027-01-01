@@ -9,6 +9,7 @@ pub trait ApplyEdit<T> {
 }
 
 impl<T> ApplyEdit<T> for () {
+    #[inline(always)]
     fn apply_edit(self, _target: &mut T) {
         // Nothing happens, obviously.
     }
@@ -25,6 +26,7 @@ pub trait RevertEdit<T> {
 }
 
 impl<T> RevertEdit<T> for () {
+    #[inline(always)]
     fn revert_edit(self, _target: &mut T) -> Self {
         // Nothing happens, obviously.
     }

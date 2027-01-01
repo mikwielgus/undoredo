@@ -131,7 +131,7 @@ impl<Cmd, E> EditTree<E, Cmd> {
 impl<Cmd: Default, E> EditTree<E, Cmd> {
     /// Flush the target container and insert its changes as an edit into a new
     /// tree leaf under the current node.
-    #[inline]
+    #[inline(always)]
     pub fn commit<T>(&mut self, target: &mut T)
     where
         E: ExtractEdit<T>,

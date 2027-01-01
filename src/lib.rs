@@ -25,11 +25,13 @@ pub mod linear;
 /// Non-linear undo-redo trees.
 pub mod tree;
 
+mod checkpoint;
 mod delta;
 mod edit;
 mod recorder;
 mod snapshot;
 
+pub use crate::checkpoint::{ApplyCheckpoint, ExtractCheckpoint};
 pub use crate::delta::*;
 pub use crate::edit::{ApplyEdit, CmdEdit, ExtractEdit, RevertEdit};
 pub use crate::recorder::{ExtendDelta, FlushDelta, Recorder, ResetDelta};

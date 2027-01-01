@@ -40,6 +40,8 @@ pub use maplike;
 
 /// Alias for [`linear::EditBistack`].
 pub type UndoRedo<E, Cmd = ()> = crate::linear::EditBistack<E, Cmd>;
+/// Alias for [`linear::CheckpointBistack`].
+pub type CheckpointUndoRedo<C> = crate::linear::CheckpointBistack<C>;
 
 #[cfg(feature = "derive")]
 pub use undoredo_derive::ApplyDelta;
